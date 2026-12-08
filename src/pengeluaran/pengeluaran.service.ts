@@ -3,46 +3,47 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreatePengeluaranDto } from './dto/create-pengeluaran.dto';
 import { UpdatePengeluaranDto } from './dto/update-pengeluaran.dto';
-import { Pengeluaran } from './entities/pengeluaran.entity';
 
 @Injectable()
 export class PengeluaranService {
-  private daftarPengeluaran: Pengeluaran[] = [];
-  private nextId = 1;
+  constructor(private prisma: PrismaService) {}
 
-  create(createPengeluaranDto: CreatePengeluaranDto) {
+  async create(createPengeluaranDto: CreatePengeluaranDto) {
     // Error Scenario 1: Cek duplikat keperluan di tanggal yang sama
-    const isDuplikat = this.daftarPengeluaran.some(
-      (item) =>
-        item.keperluan.toLowerCase() ===
-          createPengeluaranDto.keperluan.toLowerCase() &&
-        item.tanggal === createPengeluaranDto.tanggal,
-    );
+    const duplikat = await this.prisma.pengeluaran.findFirst({
+      where: {
+        keperluan: { equals: createPengeluaranDto.keperluan, mode: 'insensitive' },
+        tanggal: createPengeluaranDto.tanggal,
+      },
+    });
 
-    if (isDuplikat) {
+    if (duplikat) {
       throw new ConflictException(
         'Pengeluaran dengan keperluan dan tanggal yang sama sudah tercatat!',
       );
     }
 
-    const dataBaru: Pengeluaran = {
-      id: this.nextId++,
-      ...createPengeluaranDto,
-      isPenting: createPengeluaranDto.isPenting ?? false,
-    };
-
-    this.daftarPengeluaran.push(dataBaru);
-    return dataBaru;
+    return this.prisma.pengeluaran.create({
+      data: {
+        ...createPengeluaranDto,
+        isPenting: createPengeluaranDto.isPenting ?? false,
+      },
+    });
   }
 
   findAll() {
-    return this.daftarPengeluaran;
+    return this.prisma.pengeluaran.findMany({ orderBy: { id: 'asc' } });
   }
 
-  findOne(id: number) {
-    const data = this.daftarPengeluaran.find((item) => item.id === id);
+  async findOne(id: number) {
+    // Kalau ID bukan angka (misal "abc"), anggap tidak ditemukan
+    const data = Number.isInteger(id)
+      ? await this.prisma.pengeluaran.findUnique({ where: { id } })
+      : null;
+
     // Error Scenario 2: Data tidak ditemukan
     if (!data) {
       throw new NotFoundException(
@@ -52,34 +53,20 @@ export class PengeluaranService {
     return data;
   }
 
-  update(id: number, updatePengeluaranDto: UpdatePengeluaranDto) {
-    const index = this.daftarPengeluaran.findIndex((item) => item.id === id);
-    if (index === -1) {
-      throw new NotFoundException(
-        `Data pengeluaran dengan ID ${id} tidak ditemukan`,
-      );
-    }
-
-    this.daftarPengeluaran[index] = {
-      ...this.daftarPengeluaran[index],
-      ...updatePengeluaranDto,
-    };
-
-    return this.daftarPengeluaran[index];
+  async update(id: number, updatePengeluaranDto: UpdatePengeluaranDto) {
+    await this.findOne(id); // sekalian cek datanya ada atau tidak
+    return this.prisma.pengeluaran.update({
+      where: { id },
+      data: updatePengeluaranDto,
+    });
   }
 
-  remove(id: number) {
-    const index = this.daftarPengeluaran.findIndex((item) => item.id === id);
-    if (index === -1) {
-      throw new NotFoundException(
-        `Data pengeluaran dengan ID ${id} tidak ditemukan`,
-      );
-    }
-
-    const terhapus = this.daftarPengeluaran.splice(index, 1);
+  async remove(id: number) {
+    await this.findOne(id);
+    const terhapus = await this.prisma.pengeluaran.delete({ where: { id } });
     return {
       message: `Data pengeluaran ID ${id} berhasil dihapus`,
-      data: terhapus[0],
+      data: terhapus,
     };
   }
 }

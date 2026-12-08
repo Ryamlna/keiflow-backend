@@ -6,11 +6,14 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
 import { PengeluaranService } from './pengeluaran.service';
 import { CreatePengeluaranDto } from './dto/create-pengeluaran.dto';
 import { UpdatePengeluaranDto } from './dto/update-pengeluaran.dto';
+import { AuthGuard } from '../auth/auth.guard';
 
+@UseGuards(AuthGuard)
 @Controller('pengeluaran')
 export class PengeluaranController {
   constructor(private readonly pengeluaranService: PengeluaranService) {}
