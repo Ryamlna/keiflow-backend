@@ -9,19 +9,16 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy
 {
   constructor(configService: ConfigService) {
-    // Prisma 7 butuh "adapter" untuk terhubung ke PostgreSQL
     const adapter = new PrismaPg({
       connectionString: configService.getOrThrow<string>('DATABASE_URL'),
     });
     super({ adapter });
   }
-
-  // Sambung ke database saat aplikasi mulai
+  
   async onModuleInit() {
     await this.$connect();
   }
 
-  // Putus koneksi saat aplikasi berhenti
   async onModuleDestroy() {
     await this.$disconnect();
   }

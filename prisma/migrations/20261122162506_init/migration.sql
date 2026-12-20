@@ -1,4 +1,3 @@
--- CreateTable
 CREATE TABLE "Pengeluaran" (
     "id" SERIAL NOT NULL,
     "keperluan" TEXT NOT NULL,
