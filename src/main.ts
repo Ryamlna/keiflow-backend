@@ -1,10 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
-import * as helmetNs from 'helmet';
+import * as helmetModule from 'helmet';
 import { AppModule } from './app.module.js';
 
-const helmet: typeof helmetNs.default =
-  (helmetNs as any).default ?? (helmetNs as any);
+// Tipe helmet bermasalah di mode ESM, jadi ambil fungsinya tanpa pengecekan tipe
+const helmet: any = (helmetModule as any).default ?? helmetModule;
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
