@@ -3,7 +3,6 @@ import { ValidationPipe } from '@nestjs/common';
 import * as helmetNs from 'helmet';
 import { AppModule } from './app.module.js';
 
-// helmet bertipe CJS tapi dimuat sebagai ESM saat runtime, jadi ambil .default kalau ada
 const helmet: typeof helmetNs.default =
   (helmetNs as any).default ?? (helmetNs as any);
 
