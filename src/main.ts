@@ -1,7 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
-import helmet from 'helmet';
+import * as helmetNs from 'helmet';
 import { AppModule } from './app.module.js';
+
+// helmet bertipe CJS tapi dimuat sebagai ESM saat runtime, jadi ambil .default kalau ada
+const helmet: typeof helmetNs.default =
+  (helmetNs as any).default ?? (helmetNs as any);
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
