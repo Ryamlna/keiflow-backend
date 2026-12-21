@@ -13,6 +13,8 @@
   "scripts": {
   "postinstall": "prisma generate",
   "build": "nest build",
+  "license": "UNLICENSED",
+"type": "module",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",

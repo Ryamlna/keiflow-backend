@@ -1,22 +1,12 @@
-const { NestFactory } = require('@nestjs/core');
-const { ValidationPipe } = require('@nestjs/common');
-const helmetModule = require('helmet');
-const helmet = helmetModule.default || helmetModule;
-
-function loadAppModule() {
-  try {
-    return require('../dist/src/app.module').AppModule;
-  } catch (e) {
-    if (e.code !== 'MODULE_NOT_FOUND') throw e;
-    return require('../dist/app.module').AppModule;
-  }
-}
+import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
+import { AppModule } from '../dist/app.module.js';
 
 let cachedApp;
 
 async function getApp() {
   if (!cachedApp) {
-    const AppModule = loadAppModule();
     const app = await NestFactory.create(AppModule);
 
     app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
@@ -37,7 +27,7 @@ async function getApp() {
   return cachedApp;
 }
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   const app = await getApp();
   return app(req, res);
-};
+}
