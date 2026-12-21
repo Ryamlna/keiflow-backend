@@ -5,22 +5,19 @@
   "author": "",
   "private": true,
   "license": "UNLICENSED",
-
+  "type": "module",
   "engines": {
-  "node": "22.x"
-},
-
+    "node": "22.x"
+  },
   "scripts": {
-  "postinstall": "prisma generate",
-  "build": "nest build",
-  "license": "UNLICENSED",
-"type": "module",
+    "postinstall": "prisma generate",
+    "build": "tsc -p tsconfig.build.json --incremental false",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
+    "start:prod": "node dist/main.js",
     "lint": "oxlint --type-aware src/ test/",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",

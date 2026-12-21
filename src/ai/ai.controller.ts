@@ -6,9 +6,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { AiService } from './ai.service';
-import { ParsePengeluaranDto } from './dto/parse-pengeluaran.dto';
-import { AuthGuard } from '../auth/auth.guard';
+import { AiService } from './ai.service.js';
+import { ParsePengeluaranDto } from './dto/parse-pengeluaran.dto.js';
+import { AuthGuard } from '../auth/auth.guard.js';
 
 @UseGuards(AuthGuard)
 @Controller('ai')
